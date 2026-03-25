@@ -2,6 +2,7 @@ package com.alibaba.excel.analysis.v07.handlers;
 
 import java.math.BigDecimal;
 
+import com.alibaba.excel.analysis.v07.handlers.sax.SharedStringsTableHandler;
 import com.alibaba.excel.constant.EasyExcelConstants;
 import com.alibaba.excel.constant.ExcelXmlConstants;
 import com.alibaba.excel.context.xlsx.XlsxReadContext;
@@ -71,6 +72,9 @@ public class CellTagHandler extends AbstractXlsxTagHandler {
                 tempCellData.setStringValue(stringValue);
                 break;
             case DIRECT_STRING:
+                tempCellData.setStringValue(SharedStringsTableHandler.utfDecode(tempDataString));
+                tempCellData.setType(CellDataTypeEnum.STRING);
+                break;
             case ERROR:
                 tempCellData.setStringValue(tempDataString);
                 tempCellData.setType(CellDataTypeEnum.STRING);

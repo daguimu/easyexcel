@@ -2,6 +2,7 @@ package com.alibaba.excel.util;
 
 import java.util.Optional;
 
+import com.alibaba.excel.analysis.v07.handlers.sax.SharedStringsTableHandler;
 import com.alibaba.excel.constant.BuiltinFormats;
 import com.alibaba.excel.metadata.data.DataFormatData;
 import com.alibaba.excel.metadata.data.HyperlinkData;
@@ -226,7 +227,8 @@ public class StyleUtil {
         }
         RichTextString richTextString;
         if (writeWorkbookHolder.getExcelType() == ExcelTypeEnum.XLSX) {
-            richTextString = new XSSFRichTextString(richTextStringData.getTextString());
+            richTextString = new XSSFRichTextString(
+                SharedStringsTableHandler.utfEncode(richTextStringData.getTextString()));
         } else {
             richTextString = new HSSFRichTextString(richTextStringData.getTextString());
         }

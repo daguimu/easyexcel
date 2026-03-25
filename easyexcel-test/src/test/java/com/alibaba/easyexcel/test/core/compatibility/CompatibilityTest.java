@@ -159,6 +159,35 @@ public class CompatibilityTest {
         Assertions.assertEquals("SH_x000D_Z002", list.get(0).get(0));
     }
 
+    @Test
+    public void t10() {
+        // https://github.com/alibaba/easyexcel/issues/3756
+        // Strings containing _xHHHH_ patterns should survive write-read round-trip
+        File file = TestFileUtil.createNewFile("compatibility/t10.xlsx");
+        List<SimpleData> writeData = new ArrayList<>();
+        SimpleData d1 = new SimpleData();
+        d1.setName("this_x7c82__map");
+        writeData.add(d1);
+        SimpleData d2 = new SimpleData();
+        d2.setName("normal_text");
+        writeData.add(d2);
+        SimpleData d3 = new SimpleData();
+        d3.setName("SH_x000D_Z002");
+        writeData.add(d3);
+
+        EasyExcel.write(file, SimpleData.class).sheet().doWrite(writeData);
+
+        List<Map<Integer, Object>> list = EasyExcel.read(file)
+            .headRowNumber(1)
+            .sheet()
+            .doReadSync();
+        log.info("data:{}", JSON.toJSONString(list));
+        Assertions.assertEquals(3, list.size());
+        Assertions.assertEquals("this_x7c82__map", list.get(0).get(0));
+        Assertions.assertEquals("normal_text", list.get(1).get(0));
+        Assertions.assertEquals("SH_x000D_Z002", list.get(2).get(0));
+    }
+
     private List<SimpleData> data() {
         List<SimpleData> list = new ArrayList<SimpleData>();
         for (int i = 0; i < 10; i++) {

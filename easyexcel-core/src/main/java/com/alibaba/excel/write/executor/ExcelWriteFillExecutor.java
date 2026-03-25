@@ -11,9 +11,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
+import com.alibaba.excel.analysis.v07.handlers.sax.SharedStringsTableHandler;
 import com.alibaba.excel.context.WriteContext;
 import com.alibaba.excel.enums.CellDataTypeEnum;
 import com.alibaba.excel.enums.WriteDirectionEnum;
+import com.alibaba.excel.support.ExcelTypeEnum;
 import com.alibaba.excel.enums.WriteTemplateAnalysisCellTypeEnum;
 import com.alibaba.excel.exception.ExcelGenerateException;
 import com.alibaba.excel.metadata.data.WriteCellData;
@@ -280,7 +282,11 @@ public class ExcelWriteFillExecutor extends AbstractExcelWriteExecutor {
                     }
                 }
                 cellValueBuild.append(analysisCell.getPrepareDataList().get(index));
-                cell.setCellValue(cellValueBuild.toString());
+                String fillValue = cellValueBuild.toString();
+                if (writeContext.writeWorkbookHolder().getExcelType() == ExcelTypeEnum.XLSX) {
+                    fillValue = SharedStringsTableHandler.utfEncode(fillValue);
+                }
+                cell.setCellValue(fillValue);
                 cellWriteHandlerContext.setCellDataList(cellDataList);
                 if (CollectionUtils.isNotEmpty(cellDataList)) {
                     cellWriteHandlerContext.setFirstCellData(cellDataList.get(0));
@@ -464,6 +470,9 @@ public class ExcelWriteFillExecutor extends AbstractExcelWriteExecutor {
                 String preparedData = prepareData(cell, i, j, firstRowCache);
                 // Prevent empty data from not being replaced
                 if (preparedData != null) {
+                    if (writeContext.writeWorkbookHolder().getExcelType() == ExcelTypeEnum.XLSX) {
+                        preparedData = SharedStringsTableHandler.utfEncode(preparedData);
+                    }
                     cell.setCellValue(preparedData);
                 }
             }

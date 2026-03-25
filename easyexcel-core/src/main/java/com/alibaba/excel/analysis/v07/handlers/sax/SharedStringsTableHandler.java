@@ -133,6 +133,41 @@ public class SharedStringsTableHandler extends DefaultHandler {
     }
 
     /**
+     * Encode characters matching the _xHHHH_ pattern so they are preserved as literal text
+     * in OOXML shared strings. Escapes the leading underscore: _xHHHH_ becomes _x005f_xHHHH_.
+     *
+     * @param value the string to encode
+     * @return the encoded string, or the original if no encoding is needed
+     * @see #utfDecode(String)
+     */
+    public static String utfEncode(String value) {
+        if (value == null || !value.contains("_x")) {
+            return value;
+        }
+
+        StringBuilder buf = new StringBuilder();
+        Matcher m = UTF_PATTTERN.matcher(value);
+        int idx = 0;
+        while (m.find()) {
+            int pos = m.start();
+            if (pos > idx) {
+                buf.append(value, idx, pos);
+            }
+            buf.append("_x005f_x");
+            buf.append(m.group(1));
+            buf.append("_");
+            idx = m.end();
+        }
+
+        if (idx == 0) {
+            return value;
+        }
+
+        buf.append(value.substring(idx));
+        return buf.toString();
+    }
+
+    /**
      * from poi XSSFRichTextString
      *
      * @param value the string to decode
@@ -148,7 +183,7 @@ public class SharedStringsTableHandler extends DefaultHandler {
      * See section 3.18.9 in the OOXML spec.
      * @see org.apache.poi.xssf.usermodel.XSSFRichTextString#utfDecode(String)
      */
-    static String utfDecode(String value) {
+    public static String utfDecode(String value) {
         if (value == null || !value.contains("_x")) {
             return value;
         }

@@ -2,6 +2,7 @@ package com.alibaba.excel.write.executor;
 
 import java.util.List;
 
+import com.alibaba.excel.analysis.v07.handlers.sax.SharedStringsTableHandler;
 import com.alibaba.excel.context.WriteContext;
 import com.alibaba.excel.converters.Converter;
 import com.alibaba.excel.converters.ConverterKeyBuild;
@@ -83,7 +84,11 @@ public abstract class AbstractExcelWriteExecutor implements ExcelWriteExecutor {
         Cell cell = cellWriteHandlerContext.getCell();
         switch (cellData.getType()) {
             case STRING:
-                cell.setCellValue(cellData.getStringValue());
+                String stringValue = cellData.getStringValue();
+                if (writeContext.writeWorkbookHolder().getExcelType() == ExcelTypeEnum.XLSX) {
+                    stringValue = SharedStringsTableHandler.utfEncode(stringValue);
+                }
+                cell.setCellValue(stringValue);
                 return;
             case BOOLEAN:
                 cell.setCellValue(cellData.getBooleanValue());
