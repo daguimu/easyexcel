@@ -165,15 +165,36 @@ public class CompatibilityTest {
         // Strings containing _xHHHH_ patterns should survive write-read round-trip
         File file = TestFileUtil.createNewFile("compatibility/t10.xlsx");
         List<SimpleData> writeData = new ArrayList<>();
+
+        // Original issue: _xHHHH_ pattern decoded as Unicode
         SimpleData d1 = new SimpleData();
         d1.setName("this_x7c82__map");
         writeData.add(d1);
+
+        // Normal text without patterns (should be unaffected)
         SimpleData d2 = new SimpleData();
         d2.setName("normal_text");
         writeData.add(d2);
+
+        // Escaped pattern that should preserve as literal _x000D_
         SimpleData d3 = new SimpleData();
         d3.setName("SH_x000D_Z002");
         writeData.add(d3);
+
+        // Multiple _xHHHH_ patterns in one string
+        SimpleData d4 = new SimpleData();
+        d4.setName("a_x0041_b_x0042_c");
+        writeData.add(d4);
+
+        // Partial pattern (not 4 hex digits) should be unaffected
+        SimpleData d5 = new SimpleData();
+        d5.setName("test_x12_end");
+        writeData.add(d5);
+
+        // Literal _x005f_ pattern
+        SimpleData d6 = new SimpleData();
+        d6.setName("has_x005f_underscore");
+        writeData.add(d6);
 
         EasyExcel.write(file, SimpleData.class).sheet().doWrite(writeData);
 
@@ -182,10 +203,13 @@ public class CompatibilityTest {
             .sheet()
             .doReadSync();
         log.info("data:{}", JSON.toJSONString(list));
-        Assertions.assertEquals(3, list.size());
+        Assertions.assertEquals(6, list.size());
         Assertions.assertEquals("this_x7c82__map", list.get(0).get(0));
         Assertions.assertEquals("normal_text", list.get(1).get(0));
         Assertions.assertEquals("SH_x000D_Z002", list.get(2).get(0));
+        Assertions.assertEquals("a_x0041_b_x0042_c", list.get(3).get(0));
+        Assertions.assertEquals("test_x12_end", list.get(4).get(0));
+        Assertions.assertEquals("has_x005f_underscore", list.get(5).get(0));
     }
 
     private List<SimpleData> data() {

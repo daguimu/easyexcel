@@ -6,6 +6,7 @@ import java.io.OutputStream;
 import java.util.Map;
 import java.util.UUID;
 
+import com.alibaba.excel.analysis.v07.handlers.sax.SharedStringsTableHandler;
 import com.alibaba.excel.enums.WriteTypeEnum;
 import com.alibaba.excel.exception.ExcelGenerateException;
 import com.alibaba.excel.metadata.Head;
@@ -277,7 +278,11 @@ public class WriteContextImpl implements WriteContext {
             WriteHandlerUtils.afterCellCreate(cellWriteHandlerContext);
 
             WriteCellData<String> writeCellData = new WriteCellData<>(head.getHeadNameList().get(relativeRowIndex));
-            cell.setCellValue(writeCellData.getStringValue());
+            String headValue = writeCellData.getStringValue();
+            if (writeWorkbookHolder.getExcelType() == ExcelTypeEnum.XLSX) {
+                headValue = SharedStringsTableHandler.utfEncode(headValue);
+            }
+            cell.setCellValue(headValue);
             cellWriteHandlerContext.setCellDataList(ListUtils.newArrayList(writeCellData));
             cellWriteHandlerContext.setFirstCellData(writeCellData);
 
