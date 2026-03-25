@@ -159,6 +159,26 @@ public class CompatibilityTest {
         Assertions.assertEquals("SH_x000D_Z002", list.get(0).get(0));
     }
 
+    @Test
+    public void t10() {
+        // https://github.com/alibaba/easyexcel/issues/4081
+        // Number cell with trailing spaces or invalid characters should not throw exception
+        File file = TestFileUtil.readFile("compatibility/t10.xlsx");
+        List<Map<Integer, Object>> list = EasyExcel.read(file)
+            .headRowNumber(0)
+            .sheet()
+            .doReadSync();
+        log.info("data:{}", JSON.toJSONString(list));
+        Assertions.assertEquals(3, list.size());
+
+        // Normal number
+        Assertions.assertEquals("123.45", list.get(0).get(0));
+        // Number with trailing space should be trimmed and parsed correctly
+        Assertions.assertEquals("678.90", list.get(1).get(0));
+        // Non-numeric value should fall back to string
+        Assertions.assertEquals("abc123", list.get(2).get(0));
+    }
+
     private List<SimpleData> data() {
         List<SimpleData> list = new ArrayList<SimpleData>();
         for (int i = 0; i < 10; i++) {

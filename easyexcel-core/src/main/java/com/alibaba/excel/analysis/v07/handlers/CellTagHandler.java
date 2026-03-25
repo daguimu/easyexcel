@@ -12,6 +12,8 @@ import com.alibaba.excel.util.BooleanUtils;
 import com.alibaba.excel.util.PositionUtils;
 import com.alibaba.excel.util.StringUtils;
 
+import lombok.extern.slf4j.Slf4j;
+
 import org.xml.sax.Attributes;
 
 /**
@@ -19,6 +21,7 @@ import org.xml.sax.Attributes;
  *
  * @author jipengfei
  */
+@Slf4j
 public class CellTagHandler extends AbstractXlsxTagHandler {
 
     private static final int DEFAULT_FORMAT_INDEX = 0;
@@ -89,9 +92,15 @@ public class CellTagHandler extends AbstractXlsxTagHandler {
                     break;
                 }
                 tempCellData.setType(CellDataTypeEnum.NUMBER);
-                tempCellData.setOriginalNumberValue(new BigDecimal(tempDataString));
-                tempCellData.setNumberValue(
-                    tempCellData.getOriginalNumberValue().round(EasyExcelConstants.EXCEL_MATH_CONTEXT));
+                try {
+                    tempCellData.setOriginalNumberValue(new BigDecimal(tempDataString.trim()));
+                    tempCellData.setNumberValue(
+                        tempCellData.getOriginalNumberValue().round(EasyExcelConstants.EXCEL_MATH_CONTEXT));
+                } catch (NumberFormatException e) {
+                    log.warn("Cannot convert cell value to BigDecimal: '{}', treating as string.", tempDataString);
+                    tempCellData.setType(CellDataTypeEnum.STRING);
+                    tempCellData.setStringValue(tempDataString);
+                }
                 break;
             default:
                 throw new IllegalStateException("Cannot set values now");
