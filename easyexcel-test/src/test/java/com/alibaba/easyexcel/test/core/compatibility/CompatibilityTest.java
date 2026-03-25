@@ -169,14 +169,16 @@ public class CompatibilityTest {
             .sheet()
             .doReadSync();
         log.info("data:{}", JSON.toJSONString(list));
-        Assertions.assertEquals(3, list.size());
+        Assertions.assertEquals(4, list.size());
 
-        // Normal number
+        // Normal number (no t attribute, EMPTY path)
         Assertions.assertEquals("123.45", list.get(0).get(0));
         // Number with trailing space should be trimmed and parsed correctly
         Assertions.assertEquals("678.90", list.get(1).get(0));
-        // Non-numeric value should fall back to string
+        // Non-numeric value should fall back to string (no t attribute, EMPTY path)
         Assertions.assertEquals("abc123", list.get(2).get(0));
+        // Non-numeric value with explicit t="n" (NUMBER path) should also fall back to string
+        Assertions.assertEquals("xyz789", list.get(3).get(0));
     }
 
     private List<SimpleData> data() {

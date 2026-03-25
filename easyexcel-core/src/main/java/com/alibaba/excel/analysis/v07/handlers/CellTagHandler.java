@@ -97,7 +97,7 @@ public class CellTagHandler extends AbstractXlsxTagHandler {
                     tempCellData.setNumberValue(
                         tempCellData.getOriginalNumberValue().round(EasyExcelConstants.EXCEL_MATH_CONTEXT));
                 } catch (NumberFormatException e) {
-                    log.warn("Cannot convert cell value to BigDecimal: '{}', treating as string.", tempDataString);
+                    log.debug("Cannot convert cell value to BigDecimal: '{}', treating as string.", tempDataString);
                     tempCellData.setType(CellDataTypeEnum.STRING);
                     tempCellData.setStringValue(tempDataString);
                 }
